@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta (${isEdit} ? 'Edit Product' : 'New Product')}">
+    <title>Product Form</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid flex-grow-1 p-0">
+        <div class="admin-layout">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 p-0 border-end" style="background-color: #0f172a;">
+                <div th:replace="~{fragments/sidebar :: sidebar ('products')}"></div>
+            </div>
+
+            <!-- Main Form Content Area -->
+            <main class="admin-content page-fade-in">
+                <!-- Breadcrumbs -->
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/products" class="text-decoration-none fw-semibold">Products</a></li>
+                        <li class="breadcrumb-item active fw-semibold text-muted" aria-current="page" th:text="${isEdit} ? 'Edit Product' : 'Add Product'">Add Product</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-4">
+                    <h2 class="fw-extrabold text-secondary mb-1 tracking-tight" th:text="${isEdit} ? 'Edit Product Specifications' : 'Add New Inventory Product'" style="letter-spacing: -0.03em;">Create New Product</h2>
+                    <p class="text-muted mb-0" th:text="${isEdit} ? 'Update fields and save changes to the database catalog.' : 'Input properties to list a new unit item for shoppers.'">Fill in the details to add a new product.</p>
+                </div>
+
+                <div class="card border rounded-4 shadow-sm bg-white p-4 p-md-5" style="max-width: 820px;">
+                    <form th:action="${isEdit} ? @{/admin/products/{id}(id=${product.id})} : @{/admin/products}" 
+                          th:object="${product}" method="post" novalidate>
+                        
+                        <input type="hidden" th:if="${isEdit}" th:field="*{id}">
+                        <input type="hidden" th:if="${isEdit}" th:field="*{createdAt}">
+
+                        <!-- Product Name -->
+                        <div class="mb-4">
+                            <label for="name" class="form-label">Product Name *</label>
+                            <input type="text" id="name" th:field="*{name}" class="form-control" th:errorclass="is-invalid" placeholder="e.g. Logitech MX Master 3S Wireless Mouse">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                                Product title/name is required.
+                            </div>
+                        </div>
+
+                        <!-- Product Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description / Features Summary</label>
+                            <textarea id="description" th:field="*{description}" rows="4" class="form-control" placeholder="Provide a details listing summary (features, size, box contents, specs)..."></textarea>
+                        </div>
+
+                        <!-- Price and Stock Row -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label for="price" class="form-label">Unit Price ($) *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-muted">$</span>
+                                    <input type="number" id="price" th:field="*{price}" step="0.01" min="0.01" class="form-control border-start-0 ps-0" th:errorclass="is-invalid" placeholder="0.00">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">
+                                        Price must be greater than zero.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="stockQuantity" class="form-label">Stock Quantity *</label>
+                                <input type="number" id="stockQuantity" th:field="*{stockQuantity}" min="0" class="form-control" th:errorclass="is-invalid" placeholder="0">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('stockQuantity')}" th:errors="*{stockQuantity}">
+                                    Stock quantity must be zero or positive.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image URL -->
+                        <div class="mb-4">
+                            <label for="imageUrl" class="form-label">Image URL Reference</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-image"></i></span>
+                                <input type="url" id="imageUrl" th:field="*{imageUrl}" class="form-control border-start-0 ps-0" th:errorclass="is-invalid" placeholder="https://images.unsplash.com/photo-...">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}">
+                                    Please enter a valid URL.
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">Use a direct CDN, Imgur, or Unsplash link. Leave blank for a default placeholder thumb.</small>
+                        </div>
+
+                        <div class="hr-border border-top my-4" style="border-color: #f1f5f9 !important;"></div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/admin/products" class="btn btn-secondary px-4 py-2.5">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-5 py-2.5 shadow-sm" th:text="${isEdit} ? 'Save Product Changes' : 'Create Product Listing'">Create Product</button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

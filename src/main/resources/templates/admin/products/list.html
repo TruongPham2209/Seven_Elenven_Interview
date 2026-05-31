@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta ('Admin - Products Management')}">
+    <title>Product Management - TechStore</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid flex-grow-1 p-0">
+        <div class="admin-layout">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 p-0 border-end" style="background-color: #0f172a;">
+                <div th:replace="~{fragments/sidebar :: sidebar ('products')}"></div>
+            </div>
+
+            <!-- Main Admin Content Area -->
+            <main class="admin-content page-fade-in">
+                <!-- Page Title Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-extrabold text-secondary mb-1 tracking-tight" style="letter-spacing: -0.03em;">Products Catalog</h2>
+                        <p class="text-muted mb-0">Create, update, and manage your store inventory items.</p>
+                    </div>
+                    <div>
+                        <a href="/admin/products/new" class="btn btn-primary shadow-sm px-4 py-2.5">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Add New Product</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Dashboard Statistics Cards Grid -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Total Products</span>
+                                <h3 class="fw-extrabold text-secondary mb-0 mt-1" th:text="${productPage.totalElements}">10</h3>
+                            </div>
+                            <div class="stat-icon text-primary bg-primary-light">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Items on Current Page</span>
+                                <h3 class="fw-extrabold text-secondary mb-0 mt-1" th:text="${productPage.numberOfElements}">10</h3>
+                            </div>
+                            <div class="stat-icon text-success bg-success-light">
+                                <i class="bi bi-grid-3x3-gap"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Catalog Pages</span>
+                                <h3 class="fw-extrabold text-secondary mb-0 mt-1" th:text="${productPage.totalPages}">1</h3>
+                            </div>
+                            <div class="stat-icon text-info bg-info-light">
+                                <i class="bi bi-file-earmark-spreadsheet"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success/Error Alerts -->
+                <div th:if="${successMessage}" class="alert alert-custom-success alert-dismissible fade show mb-4 d-flex align-items-center justify-content-between p-3" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <span class="fw-semibold" th:text="${successMessage}">Success message</span>
+                    </div>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-custom-danger alert-dismissible fade show mb-4 d-flex align-items-center justify-content-between p-3" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <span class="fw-semibold" th:text="${errorMessage}">Error message</span>
+                    </div>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="card border rounded-4 shadow-sm p-4 mb-4 bg-white">
+                    <form th:action="@{/admin/products}" method="get" class="row g-3 align-items-center">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" name="search" th:value="${search}" class="form-control border-start-0 ps-0" placeholder="Search product title...">
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-lg-2">
+                            <button type="submit" class="btn btn-secondary w-100 py-2.5">Apply Filter</button>
+                        </div>
+                        <div class="col-md-2 col-lg-1" th:if="${search != null && !search.isEmpty()}">
+                            <a th:href="@{/admin/products}" class="btn btn-outline-secondary w-100 py-2.5" title="Reset Search Filter"><i class="bi bi-x-lg"></i></a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Product Table Card -->
+                <div class="table-container shadow-sm border mb-4">
+                    <div class="table-responsive" th:if="${productPage.totalElements > 0}">
+                        <table class="table table-hover table-striped table-align-middle mb-0">
+                            <thead>
+                                <tr class="bg-light sticky-top" style="z-index: 1;">
+                                    <th scope="col" class="py-3 ps-4" style="width: 80px;">ID</th>
+                                    <th scope="col" class="py-3" style="width: 90px;">Thumb</th>
+                                    <th scope="col" class="py-3">Product Name</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 140px;">Price</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 140px;">Stock</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 180px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="product : ${productPage.content}">
+                                    <td class="ps-4 fw-bold text-muted" th:text="'#' + ${product.id}">1</td>
+                                    <td>
+                                        <img th:src="${product.imageUrl != null && !product.imageUrl.isEmpty() ? product.imageUrl : 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500'}" 
+                                             class="rounded-3 border object-fit-cover shadow-sm" style="width: 48px; height: 48px;" alt="thumb">
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-secondary d-block" th:text="${product.name}">Product Name</span>
+                                    </td>
+                                    <td class="text-center fw-extrabold text-secondary" th:text="'$' + ${product.price}">$0.00</td>
+                                    <td class="text-center">
+                                        <span th:if="${product.stockQuantity > 5}" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-bold" th:text="${product.stockQuantity}">10</span>
+                                        <span th:if="${product.stockQuantity <= 5 && product.stockQuantity > 0}" class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1.5 fw-bold" th:text="${product.stockQuantity}">3</span>
+                                        <span th:if="${product.stockQuantity == 0}" class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 fw-bold">Out of Stock</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-2">
+                                            <a th:href="@{/admin/products/{id}(id=${product.id})}" class="btn btn-sm btn-secondary p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a th:href="@{/admin/products/edit/{id}(id=${product.id})}" class="btn btn-sm btn-outline-primary p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" title="Edit Product">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form th:action="@{/admin/products/delete/{id}(id=${product.id})}" method="post" 
+                                                  th:onsubmit="return confirm('Are you sure you want to delete ' + [[${product.name}]] + '?')">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger p-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" title="Delete Product">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Custom Empty State inside list -->
+                    <div class="text-center py-5" th:if="${productPage.totalElements == 0}">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-light border rounded-circle mb-4 shadow-sm" style="width: 100px; height: 100px;">
+                            <i class="bi bi-box-seam text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="fw-bold text-secondary mb-2">No Products in Inventory</h4>
+                        <p class="text-muted mb-4 small" style="max-width: 350px; margin: 0 auto;">There are no products found matching your search. Add products or clear filters.</p>
+                        <a href="/admin/products/new" class="btn btn-primary px-4 py-2">Add New Product</a>
+                    </div>
+                </div>
+
+                <!-- Pagination Grid -->
+                <div class="mt-4 d-flex justify-content-center" th:if="${productPage.totalPages > 1}">
+                    <nav aria-label="Product management navigation">
+                        <ul class="pagination pagination-md gap-1">
+                            <li class="page-item" th:classappend="${productPage.first ? 'disabled' : ''}">
+                                <a class="page-link border rounded-3 d-flex align-items-center justify-content-center" th:href="@{/admin/products(search=${search}, page=${productPage.number - 1})}" aria-label="Previous" style="width: 36px; height: 36px;">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}" th:classappend="${i == productPage.number ? 'active' : ''}">
+                                <a class="page-link border rounded-3 d-flex align-items-center justify-content-center fw-bold" th:href="@{/admin/products(search=${search}, page=${i})}" th:text="${i + 1}" style="width: 36px; height: 36px;">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${productPage.last ? 'disabled' : ''}">
+                                <a class="page-link border rounded-3 d-flex align-items-center justify-content-center" th:href="@{/admin/products(search=${search}, page=${productPage.number + 1})}" aria-label="Next" style="width: 36px; height: 36px;">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

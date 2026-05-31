@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta (${product.name})}">
+    <title>Product Details - TechStore</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5 page-fade-in">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/products" class="text-decoration-none fw-semibold">Catalog</a></li>
+                <li class="breadcrumb-item active fw-semibold text-muted" aria-current="page" th:text="${product.name}">Product Name</li>
+            </ol>
+        </nav>
+
+        <div class="card border p-4 p-lg-5 shadow-sm rounded-4 bg-white">
+            <div class="row g-5">
+                <!-- Product Image Column -->
+                <div class="col-lg-6">
+                    <div class="bg-light rounded-4 overflow-hidden border text-center p-4 d-flex align-items-center justify-content-center position-relative h-100" style="min-height: 400px; background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);">
+                        <img th:src="${product.imageUrl != null && !product.imageUrl.isEmpty() ? product.imageUrl : 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500'}" 
+                             class="img-fluid rounded-3 object-fit-contain hover-scale" 
+                             style="max-height: 420px; filter: drop-shadow(0 10px 20px rgba(15, 23, 42, 0.08));" 
+                             alt="Product Image">
+                    </div>
+                </div>
+
+                <!-- Product Content Column -->
+                <div class="col-lg-6 d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- Stock Status Tag -->
+                        <div class="mb-3">
+                            <span th:if="${product.stockQuantity > 5}" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-semibold">
+                                <i class="bi bi-check-circle-fill me-1"></i>In Stock - Ready to Ship
+                            </span>
+                            <span th:if="${product.stockQuantity <= 5 && product.stockQuantity > 0}" class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-2 fw-semibold" th:text="'Only ' + ${product.stockQuantity} + ' Units Left!'">Low Stock</span>
+                            <span th:if="${product.stockQuantity == 0}" class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2 fw-semibold">
+                                <i class="bi bi-x-circle-fill me-1"></i>Out of Stock
+                            </span>
+                        </div>
+
+                        <h1 class="display-5 fw-extrabold text-secondary mb-3 tracking-tight" th:text="${product.name}" style="letter-spacing: -0.03em;">Product Name</h1>
+                        <h2 class="fs-1 fw-extrabold text-primary mb-4" th:text="'$' + ${product.price}">$0.00</h2>
+                        
+                        <div class="hr-border border-top my-4"></div>
+
+                        <h5 class="fw-bold text-secondary mb-3">Product Overview</h5>
+                        <p class="text-muted leading-relaxed mb-4 fs-6" style="text-align: justify; line-height: 1.7;" th:text="${product.description}">Detailed description of product...</p>
+                        
+                        <div class="hr-border border-top my-4"></div>
+
+                        <!-- Technical Specs Section -->
+                        <h5 class="fw-bold text-secondary mb-3"><i class="bi bi-list-check text-primary me-2"></i>Technical Specifications</h5>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm border table-striped mb-0 rounded-3 overflow-hidden">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold text-secondary w-35 bg-light ps-3 py-2">Category</td>
+                                        <td class="ps-3 py-2 text-muted" th:text="${#strings.containsIgnoreCase(product.name, 'Keyboard') ? 'Input Peripherals' : #strings.containsIgnoreCase(product.name, 'Mouse') ? 'Input Peripherals' : 'Computing Systems'}">Electronics</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-secondary w-35 bg-light ps-3 py-2">Model ID</td>
+                                        <td class="ps-3 py-2 text-muted" th:text="'TS-' + ${product.id} + '00-X'">TS-100-X</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-secondary w-35 bg-light ps-3 py-2">Protection</td>
+                                        <td class="ps-3 py-2 text-muted">1 Year Brand Warranty</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-secondary w-35 bg-light ps-3 py-2">Certifications</td>
+                                        <td class="ps-3 py-2 text-muted">CE, FCC, RoHS Certified</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Card & Trust indicators -->
+                    <div class="bg-light p-4 rounded-4 border">
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            
+                            <div class="row align-items-center g-3">
+                                <div class="col-sm-5">
+                                    <label for="quantity" class="form-label fw-bold text-secondary">Select Quantity:</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-secondary border-end-0 px-3 py-2" type="button" onclick="decrementQty()" style="border-top-right-radius: 0; border-bottom-right-radius: 0;"><i class="bi bi-dash"></i></button>
+                                        <input type="number" id="quantity" name="quantity" class="form-control text-center fw-bold border-start-0 border-end-0" value="1" min="1" th:max="${product.stockQuantity > 0 ? product.stockQuantity : 1}" th:disabled="${product.stockQuantity == 0}" style="max-width: 80px; z-index: 1;">
+                                        <button class="btn btn-secondary border-start-0 px-3 py-2" type="button" onclick="incrementQty()" style="border-top-left-radius: 0; border-bottom-left-radius: 0;"><i class="bi bi-plus"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-7 d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg py-3 d-flex align-items-center justify-content-center gap-2" th:disabled="${product.stockQuantity == 0}">
+                                        <i class="bi bi-cart-plus-fill fs-5"></i>
+                                        <span>Add to Shopping Cart</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="d-flex align-items-center gap-3 mt-3 justify-content-center border-top pt-3 text-muted" style="font-size: 0.8rem;">
+                            <span class="d-flex align-items-center gap-1"><i class="bi bi-shield-lock text-success"></i>SSL Secure Checkout</span>
+                            <span class="d-flex align-items-center gap-1"><i class="bi bi-arrow-counterclockwise text-success"></i>30-Day Returns</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        function incrementQty() {
+            var qtyInput = document.getElementById('quantity');
+            var maxVal = parseInt(qtyInput.getAttribute('max'));
+            var currVal = parseInt(qtyInput.value);
+            if (currVal < maxVal) {
+                qtyInput.value = currVal + 1;
+            }
+        }
+
+        function decrementQty() {
+            var qtyInput = document.getElementById('quantity');
+            var currVal = parseInt(qtyInput.value);
+            if (currVal > 1) {
+                qtyInput.value = currVal - 1;
+            }
+        }
+        /*]]>*/
+    </script>
+</body>
+</html>

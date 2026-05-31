@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta ('Admin - Orders Management')}">
+    <title>Order Management - TechStore</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container-fluid flex-grow-1 p-0">
+        <div class="admin-layout">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 p-0 border-end" style="background-color: #0f172a;">
+                <div th:replace="~{fragments/sidebar :: sidebar ('orders')}"></div>
+            </div>
+
+            <!-- Main Order Content Area -->
+            <main class="admin-content page-fade-in">
+                <!-- Page Title -->
+                <div class="mb-4">
+                    <h2 class="fw-extrabold text-secondary mb-1 tracking-tight" style="letter-spacing: -0.03em;">Orders Panel</h2>
+                    <p class="text-muted mb-0">Monitor customer transactions, track shipments, and update invoice status.</p>
+                </div>
+
+                <!-- Dashboard Statistics Cards Grid -->
+                <div class="row g-4 mb-4">
+                    <!-- Total Orders Card -->
+                    <div class="col-md-3">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Total Orders</span>
+                                <h3 class="fw-extrabold text-secondary mb-0 mt-1" 
+                                    th:text="${orders != null ? orders.size() : 0}">0</h3>
+                            </div>
+                            <div class="stat-icon text-primary bg-primary-light">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Revenue Card -->
+                    <div class="col-md-3">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Accumulated Revenue</span>
+                                 <h3 class="fw-extrabold text-secondary mb-0 mt-1" 
+                                     th:text="${orders != null && !orders.isEmpty() ? '$' + #numbers.formatDecimal(#aggregates.sum(orders.![totalAmount]), 1, 2) : '$0.00'}">$0.00</h3>
+                            </div>
+                            <div class="stat-icon text-success bg-success-light">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Customers Card -->
+                    <div class="col-md-3">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Active Customers</span>
+                                 <h3 class="fw-extrabold text-secondary mb-0 mt-1" 
+                                     th:text="${orders != null && !orders.isEmpty() ? new java.util.HashSet(orders.![customerName]).size() : 0}">0</h3>
+                            </div>
+                            <div class="stat-icon text-info bg-info-light">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Orders Card -->
+                    <div class="col-md-3">
+                        <div class="stat-card shadow-sm border bg-white">
+                            <div>
+                                <span class="text-muted small fw-bold text-uppercase tracking-wider">Pending Tasks</span>
+                                <h3 class="fw-extrabold text-secondary mb-0 mt-1" 
+                                    th:text="${orders != null && !orders.isEmpty() ? orders.?[status == T(com.example.shopping.entity.OrderStatus).PENDING].size() : 0}">0</h3>
+                            </div>
+                            <div class="stat-icon text-warning bg-warning-light">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success/Error Alerts -->
+                <div th:if="${successMessage}" class="alert alert-custom-success alert-dismissible fade show mb-4 d-flex align-items-center justify-content-between p-3" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <span class="fw-semibold" th:text="${successMessage}">Success message</span>
+                    </div>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-custom-danger alert-dismissible fade show mb-4 d-flex align-items-center justify-content-between p-3" role="alert">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <span class="fw-semibold" th:text="${errorMessage}">Error message</span>
+                    </div>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Orders Table Card -->
+                <div class="table-container shadow-sm border mb-4">
+                    <div class="table-responsive" th:if="${orders != null && !orders.isEmpty()}">
+                        <table class="table table-hover table-striped table-align-middle mb-0">
+                            <thead>
+                                <tr class="bg-light sticky-top" style="z-index: 1;">
+                                    <th scope="col" class="py-3 ps-4" style="width: 120px;">Order ID</th>
+                                    <th scope="col" class="py-3" style="width: 180px;">Date & Time</th>
+                                    <th scope="col" class="py-3">Customer Profile</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 120px;">Total Items</th>
+                                    <th scope="col" class="py-3 text-end" style="width: 150px;">Grand Total</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 160px;">Status</th>
+                                    <th scope="col" class="py-3 text-center" style="width: 120px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td class="ps-4 fw-bold text-muted" th:text="'#' + ${order.id}">#1</td>
+                                    <td class="text-muted small" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-31 12:00</td>
+                                    <td>
+                                        <div>
+                                            <span class="fw-bold text-secondary d-block" th:text="${order.customerName}">John Doe</span>
+                                            <small class="text-muted" th:text="${order.customerPhone}">+1 555 000</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-semibold text-secondary" th:text="${order.orderItems.size()}">3</td>
+                                    <td class="text-end fw-extrabold text-primary" th:text="'$' + ${order.totalAmount}">$0.00</td>
+                                    <td class="text-center">
+                                        <span class="badge-status" 
+                                              th:classappend="${'badge-' + #strings.toLowerCase(order.status)}" 
+                                              th:text="${order.status}">PENDING</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn btn-sm btn-secondary px-3 py-1.5" title="View Details">
+                                            <i class="bi bi-eye-fill me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Custom Empty State inside list -->
+                    <div class="text-center py-5" th:if="${orders == null || orders.isEmpty()}">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-light border rounded-circle mb-4 shadow-sm" style="width: 100px; height: 100px;">
+                            <i class="bi bi-receipt-cutoff text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                        <h4 class="fw-bold text-secondary mb-2">No Customer Orders</h4>
+                        <p class="text-muted mb-4 small" style="max-width: 350px; margin: 0 auto;">There are no transactions recorded in the database system yet.</p>
+                        <a href="/products" class="btn btn-secondary px-4 py-2">Go to Customer Store</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

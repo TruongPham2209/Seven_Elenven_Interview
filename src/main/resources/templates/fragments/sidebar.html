@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="sidebar (activePage)" class="sidebar d-flex flex-column py-4" style="background-color: #0f172a; height: 100%;">
+    <div class="px-4 mb-4">
+        <h6 class="text-uppercase text-xs font-weight-bold text-muted-custom tracking-wider" style="font-size: 0.75rem; color: #64748b; letter-spacing: 0.08em;">Management</h6>
+    </div>
+    <ul class="nav nav-pills flex-column mb-auto gap-1">
+        <li class="nav-item">
+            <a href="/admin/products" class="nav-link d-flex align-items-center gap-3 py-3" 
+               th:classappend="${activePage == 'products' ? 'active' : ''}"
+               style="color: #cbd5e1; font-weight: 600; padding: 0.8rem 1.5rem; margin: 0 1rem; border-radius: var(--radius-md); transition: var(--transition);">
+                <i class="bi bi-box-seam fs-5"></i>
+                <span>Products</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/admin/orders" class="nav-link d-flex align-items-center gap-3 py-3" 
+               th:classappend="${activePage == 'orders' ? 'active' : ''}"
+               style="color: #cbd5e1; font-weight: 600; padding: 0.8rem 1.5rem; margin: 0 1rem; border-radius: var(--radius-md); transition: var(--transition);">
+                <i class="bi bi-receipt fs-5"></i>
+                <span>Orders</span>
+            </a>
+        </li>
+    </ul>
+    
+    <div class="hr-border border-top my-4 mx-4" style="border-color: #1e293b !important;"></div>
+    
+    <div class="px-4">
+        <a href="/products" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2 py-2.5" 
+           style="border-radius: var(--radius-md); font-size: 0.875rem; border-color: #334155; color: #94a3b8; transition: var(--transition);">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to Store</span>
+        </a>
+    </div>
+</div>
+</body>
+</html>

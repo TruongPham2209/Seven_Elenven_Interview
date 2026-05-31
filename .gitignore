@@ -1,0 +1,31 @@
+# Target directory (Maven build output)
+/target/
+*.class
+
+# Log files
+*.log
+
+# Eclipse project files
+.classpath
+.project
+.settings/
+.factorypath
+
+# IntelliJ IDEA project files
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code project files
+.vscode/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Local application properties/YAML (if any)
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml

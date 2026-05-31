@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta ('Order Success')}">
+    <title>Order Confirmed - TechStore</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5 flex-grow-1 page-fade-in d-flex flex-column align-items-center justify-content-center">
+        <!-- Checkout Progress Indicator -->
+        <div class="row mb-5 justify-content-center w-100">
+            <div class="col-md-8 text-center">
+                <div class="d-flex justify-content-between align-items-center position-relative" style="max-width: 500px; margin: 0 auto;">
+                    <!-- Line connector -->
+                    <div class="position-absolute w-100 bg-border" style="height: 3px; top: 15px; left: 0; z-index: 1;"></div>
+                    <div class="position-absolute bg-primary" style="height: 3px; top: 15px; left: 0; width: 100%; z-index: 2;"></div>
+                    
+                    <!-- Steps -->
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold bg-primary shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">1</span>
+                        <span class="text-secondary small fw-semibold mt-2">Shopping Cart</span>
+                    </div>
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold bg-primary shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">2</span>
+                        <span class="text-secondary small fw-semibold mt-2">Shipping Details</span>
+                    </div>
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold bg-primary shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">3</span>
+                        <span class="text-secondary small fw-bold mt-2">Order Confirmed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Banner Card -->
+        <div class="card border rounded-4 shadow-sm p-4 p-md-5 bg-white text-center w-100" style="max-width: 680px;">
+            <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success border border-success-subtle rounded-circle mb-4 shadow-sm" style="width: 100px; height: 100px;">
+                <i class="bi bi-shield-check" style="font-size: 3.5rem;"></i>
+            </div>
+
+            <h1 class="fw-extrabold text-secondary mb-2 tracking-tight" style="letter-spacing: -0.04em;">Order Placed Successfully!</h1>
+            <p class="text-muted fs-6 mb-4">Thank you for shopping with TechStore. Your order has been registered and is currently being prepared for shipping.</p>
+            
+            <div class="bg-light rounded-4 p-4 mb-4 text-start border">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block small fw-semibold text-uppercase tracking-wider" style="font-size: 0.75rem;">Order Number</span>
+                        <span class="fw-bold text-secondary fs-5" th:text="'#' + ${order.id}">#1</span>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <span class="text-muted d-block small fw-semibold text-uppercase tracking-wider" style="font-size: 0.75rem;">Status</span>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold" style="font-size: 0.8rem;" th:text="${order.status}">PENDING</span>
+                    </div>
+                    
+                    <div class="col-12"><div class="border-top" style="border-style: dashed; border-color: #cbd5e1;"></div></div>
+
+                    <!-- Customer details -->
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block small fw-semibold text-uppercase tracking-wider mb-1" style="font-size: 0.75rem;">Customer Name</span>
+                        <span class="fw-bold text-secondary" th:text="${order.customerName}">John Doe</span>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <span class="text-muted d-block small fw-semibold text-uppercase tracking-wider mb-1" style="font-size: 0.75rem;">Contact Phone</span>
+                        <span class="fw-bold text-secondary" th:text="${order.customerPhone}">+1 555 000</span>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block small fw-semibold text-uppercase tracking-wider mb-1" style="font-size: 0.75rem;">Shipping Address</span>
+                        <span class="text-secondary fw-semibold small" style="line-height: 1.5;" th:text="${order.customerAddress}">Address location info</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items summary breakdown -->
+            <div class="card border rounded-4 shadow-sm bg-white overflow-hidden p-3 text-start mb-4">
+                <h6 class="fw-bold text-secondary mb-3 px-1"><i class="bi bi-list-task me-1.5 text-primary"></i>Items Snapshot</h6>
+                <div class="table-responsive">
+                    <table class="table table-borderless table-sm align-middle mb-0">
+                        <tbody>
+                            <tr th:each="item : ${order.orderItems}">
+                                <td class="py-2 fw-semibold text-secondary" th:text="${item.productName}">Product Name</td>
+                                <td class="py-2 text-center text-muted" th:text="'Qty: ' + ${item.quantity}">Qty: 1</td>
+                                <td class="py-2 text-end fw-bold text-secondary" th:text="'$' + ${item.subtotal}">$0.00</td>
+                            </tr>
+                            <tr class="border-top" style="border-color: #f1f5f9 !important;">
+                                <td colspan="2" class="pt-3 fw-bold text-secondary fs-6">Grand Total Amount</td>
+                                <td class="pt-3 text-end fw-extrabold text-primary fs-5" th:text="'$' + ${order.totalAmount}">$0.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                <a href="/products" class="btn btn-primary px-4 py-2.5 shadow-sm">
+                    <i class="bi bi-bag-plus-fill"></i>
+                    <span>Continue Shopping</span>
+                </a>
+                <a href="/admin/orders" class="btn btn-secondary px-4 py-2.5">
+                    <i class="bi bi-receipt"></i>
+                    <span>Manage in Admin Console</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

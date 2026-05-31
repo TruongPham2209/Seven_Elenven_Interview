@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta ('Checkout')}">
+    <title>Checkout - TechStore</title>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5 flex-grow-1 page-fade-in">
+        <!-- Checkout Progress Indicator -->
+        <div class="row mb-5 justify-content-center">
+            <div class="col-md-8 text-center">
+                <div class="d-flex justify-content-between align-items-center position-relative" style="max-width: 500px; margin: 0 auto;">
+                    <!-- Line connector -->
+                    <div class="position-absolute w-100 bg-border" style="height: 3px; top: 15px; left: 0; z-index: 1;"></div>
+                    <div class="position-absolute bg-primary" style="height: 3px; top: 15px; left: 0; width: 50%; z-index: 2;"></div>
+                    
+                    <!-- Steps -->
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold bg-primary shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">1</span>
+                        <span class="text-secondary small fw-semibold mt-2">Shopping Cart</span>
+                    </div>
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold bg-primary shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">2</span>
+                        <span class="text-secondary small fw-bold mt-2">Shipping Details</span>
+                    </div>
+                    <div class="d-flex flex-column align-items-center position-relative" style="z-index: 3;">
+                        <span class="d-flex align-items-center justify-content-center rounded-circle text-muted fw-bold bg-white border border-light shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">3</span>
+                        <span class="text-muted small fw-semibold mt-2">Order Confirmed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <i class="bi bi-credit-card text-primary fs-2"></i>
+            <h1 class="fw-extrabold text-secondary mb-0 tracking-tight" style="letter-spacing: -0.03em;">Checkout Order</h1>
+        </div>
+
+        <div class="row g-5">
+            <!-- Delivery Info Form -->
+            <div class="col-lg-7">
+                <div class="card border rounded-4 shadow-sm p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold text-secondary mb-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-truck text-primary"></i>
+                        <span>Shipping Information</span>
+                    </h4>
+                    
+                    <form th:action="@{/checkout}" th:object="${order}" method="post" class="needs-validation" novalidate>
+                        
+                        <div class="mb-4">
+                            <label for="customerName" class="form-label">Full Name *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                                <input type="text" id="customerName" th:field="*{customerName}" 
+                                       class="form-control border-start-0 ps-0" th:errorclass="is-invalid" placeholder="e.g. John Doe" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}">
+                                    Customer name is required.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="customerPhone" class="form-label">Phone Number *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" id="customerPhone" th:field="*{customerPhone}" 
+                                       class="form-control border-start-0 ps-0" th:errorclass="is-invalid" placeholder="e.g. +1 (555) 012-3456" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('customerPhone')}" th:errors="*{customerPhone}">
+                                    Valid phone number is required.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="customerAddress" class="form-label">Shipping Address *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted align-items-start pt-3"><i class="bi bi-geo-alt"></i></span>
+                                <textarea id="customerAddress" th:field="*{customerAddress}" rows="3" 
+                                          class="form-control border-start-0 ps-0" th:errorclass="is-invalid" placeholder="Street Address, Apartment, Suite, City, State, ZIP" required></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('customerAddress')}" th:errors="*{customerAddress}">
+                                    Shipping address details are required.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hr-border border-top my-4" style="border-color: #f1f5f9 !important;"></div>
+
+                        <div class="d-flex flex-column-reverse flex-md-row justify-content-md-end gap-2 mt-4">
+                            <a href="/cart" class="btn btn-secondary px-4 py-2.5">Back to Shopping Cart</a>
+                            <button type="submit" class="btn btn-primary px-5 py-2.5 shadow-sm">
+                                <i class="bi bi-bag-check-fill"></i>
+                                <span>Place Secure Order</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="col-lg-5">
+                <div class="card border rounded-4 shadow-sm p-4 bg-white sticky-top" style="top: 100px; z-index: 10;">
+                    <h4 class="fw-bold text-secondary mb-4" style="letter-spacing: -0.02em;">Items Summary</h4>
+                    
+                    <!-- Items List -->
+                    <div class="overflow-auto mb-4 px-1" style="max-height: 300px;">
+                        <div th:each="item : ${cart.items}" class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3" style="border-color: #f8fafc !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <img th:src="${item.imageUrl != null && !item.imageUrl.isEmpty() ? item.imageUrl : 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500'}" 
+                                     alt="Thumb" class="rounded-3 border object-fit-cover shadow-sm" style="width: 55px; height: 55px;">
+                                <div>
+                                    <h6 class="fw-bold text-secondary mb-1 text-truncate" style="max-width: 180px;" th:text="${item.productName}">Product Name</h6>
+                                    <span class="text-muted small fw-semibold" th:text="'Qty: ' + ${item.quantity} + ' × $' + ${item.price}">Qty</span>
+                                </div>
+                            </div>
+                            <span class="fw-extrabold text-secondary" th:text="'$' + ${item.subtotal}">$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 fs-6">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-bold text-secondary" th:text="'$' + ${cart.totalAmount}">$0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 fs-6">
+                        <span class="text-muted">Shipping delivery</span>
+                        <span class="text-success fw-bold d-flex align-items-center gap-1">
+                            <i class="bi bi-shield-check"></i> FREE
+                        </span>
+                    </div>
+
+                    <div class="hr-border border-top my-3" style="border-color: #f1f5f9 !important;"></div>
+
+                    <div class="d-flex justify-content-between mb-4 align-items-baseline">
+                        <span class="fs-5 fw-bold text-secondary">Grand Total</span>
+                        <span class="fs-3 fw-extrabold text-primary" th:text="'$' + ${cart.totalAmount}">$0.00</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3 mt-4 pt-4 border-top">
+                        <div class="d-flex gap-3">
+                            <i class="bi bi-shield-check-fill text-success fs-4"></i>
+                            <div>
+                                <h6 class="fw-bold text-secondary mb-0">Secure Checkout</h6>
+                                <p class="text-muted small mb-0">Your connection is fully encrypted using SSL standard protocols.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <i class="bi bi-box-seam-fill text-success fs-4"></i>
+                            <div>
+                                <h6 class="fw-bold text-secondary mb-0">Guaranteed Protection</h6>
+                                <p class="text-muted small mb-0">Full coverage and product warranties apply to every package shipped.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-meta ('Error')}">
+    <title>Error</title>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-auto page-fade-in d-flex flex-column align-items-center justify-content-center flex-grow-1 py-5">
+        <div class="row justify-content-center w-100">
+            <div class="col-md-7 col-lg-5 text-center">
+                <div class="card p-5 border rounded-4 shadow-sm bg-white">
+                    <div class="card-body">
+                        <!-- Icon representation based on status code -->
+                        <div class="mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center bg-warning-subtle text-warning border border-warning-subtle rounded-circle shadow-sm" style="width: 110px; height: 110px;" th:if="${status == 404}">
+                                <i class="bi bi-search" style="font-size: 3.5rem;"></i>
+                            </div>
+                            <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger border border-danger-subtle rounded-circle shadow-sm" style="width: 110px; height: 110px;" th:if="${status == 400}">
+                                <i class="bi bi-exclamation-triangle-fill" style="font-size: 3.5rem;"></i>
+                            </div>
+                            <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger border border-danger-subtle rounded-circle shadow-sm" style="width: 110px; height: 110px;" th:if="${status == 500 || status == null}">
+                                <i class="bi bi-gear-wide-connected" style="font-size: 3.5rem;"></i>
+                            </div>
+                        </div>
+                        
+                        <h1 class="display-3 fw-extrabold text-secondary mb-2 tracking-tight" th:text="${status != null ? status : 'Error'}">500</h1>
+                        
+                        <h3 class="mb-3 text-secondary fw-bold" 
+                            th:text="${status == 404 ? 'Page Not Found' : (status == 400 ? 'Bad Request' : 'Internal System Error')}">
+                            An error occurred
+                        </h3>
+                        
+                        <p class="text-muted mb-4 fs-6 px-lg-3" style="line-height: 1.6;" th:text="${errorMessage}">
+                            The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+                        </p>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="/products" class="btn btn-primary px-4 py-2.5 shadow-sm">
+                                <i class="bi bi-house-door-fill"></i>
+                                <span>Return Home</span>
+                            </a>
+                            <button onclick="window.history.back()" class="btn btn-secondary px-4 py-2.5">
+                                <i class="bi bi-arrow-left"></i>
+                                <span>Go Back</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
